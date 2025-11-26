@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý sản phẩm - TechStore Admin</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0f172a; /* xanh đậm công nghệ */
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #1e293b;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    header h1 {
+      font-size: 20px;
+      margin: 0;
+      color: #60a5fa;
+    }
+
+    header button {
+      background-color: #ef4444;
+      border: none;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 600;
+    }
+
+    header button:hover {
+      background-color: #b91c1c;
+    }
+
+    main {
+      padding: 40px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .top-bar h2 {
+      color: #e2e8f0;
+    }
+
+    .top-bar button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .top-bar button:hover {
+      background: #1e40af;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .product-card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: 0.3s;
+      text-align: center;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+    }
+
+    .product-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+      background-color: #0f172a;
+    }
+
+    .product-card h3 {
+      font-size: 16px;
+      color: #f9fafb;
+      margin: 10px 0 5px;
+    }
+
+    .product-card p {
+      color: #94a3b8;
+      margin: 4px 0;
+      font-size: 14px;
+    }
+
+    .product-card .price {
+      color: #60a5fa;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .actions {
+      margin-top: 10px;
+    }
+
+    .actions button {
+      margin: 4px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .edit-btn {
+      background-color: #3b82f6;
+      color: white;
+    }
+
+    .edit-btn:hover {
+      background-color: #1e40af;
+    }
+
+    .delete-btn {
+      background-color: #ef4444;
+      color: white;
+    }
+
+    .delete-btn:hover {
+      background-color: #b91c1c;
+    }
+
+    /* Modal thêm/sửa sản phẩm */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .modal-content {
+      background: #f9fafb;
+      color: #111827;
+      padding: 25px;
+      border-radius: 16px;
+      width: 400px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .modal-content h3 {
+      margin-top: 0;
+      text-align: center;
+      color: #1e293b;
+    }
+
+    .modal-content input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+    }
+
+    .modal-content button {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: white;
+    }
+
+    .save-btn {
+      background-color: #2563eb;
+    }
+
+    .cancel-btn {
+      background-color: #9ca3af;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TechStore Admin</h1>
+    <button onclick="logout()">Đăng xuất</button>
+  </header>
+
+  <main>
+    <div class="top-bar">
+      <h2>Quản lý sản phẩm</h2>
+      <button onclick="openModal()">+ Thêm sản phẩm</button>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+      <!-- Sản phẩm mẫu -->
+      <div class="product-card">
+        <img src="https://cdn.tgdd.vn/Products/Images/44/309016/acer-nitro-v-anv15-51-59sm-1.jpg" alt="Laptop Acer Nitro V">
+        <h3>Laptop Acer Nitro V</h3>
+        <p class="price">18.990.000 ₫</p>
+        <p>Trạng thái: Còn hàng</p>
+        <div class="actions">
+          <button class="edit-btn" onclick="editProduct(this)">Sửa</button>
+          <button class="delete-btn" onclick="deleteProduct(this)">Xóa</button>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <img src="https://cdn.tgdd.vn/Products/Images/54/305528/logitech-g502-hero-1.jpg" alt="Chuột Logitech G502">
+        <h3>Chuột Logitech G502 Hero</h3>
+        <p class="price">1.490.000 ₫</p>
+        <p>Trạng thái: Đang bán</p>
+        <div class="actions">
+          <button class="edit-btn" onclick="editProduct(this)">Sửa</button>
+          <button class="delete-btn" onclick="deleteProduct(this)">Xóa</button>
+        </div>
+      </div>
+
+      <div class="product-card">
+        <img src="https://cdn.tgdd.vn/Products/Images/54/316217/razer-blackshark-v2-x-usb-1.jpg" alt="Tai nghe Razer Blackshark V2">
+        <h3>Tai nghe Razer BlackShark V2</h3>
+        <p class="price">2.290.000 ₫</p>
+        <p>Trạng thái: Còn hàng</p>
+        <div class="actions">
+          <button class="edit-btn" onclick="editProduct(this)">Sửa</button>
+          <button class="delete-btn" onclick="deleteProduct(this)">Xóa</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal thêm/sửa sản phẩm -->
+  <div class="modal" id="productModal">
+    <div class="modal-content">
+      <h3 id="modalTitle">Thêm sản phẩm</h3>
+      <input type="text" id="productName" placeholder="Tên sản phẩm">
+      <input type="text" id="productImage" placeholder="URL hình ảnh">
+      <input type="text" id="productPrice" placeholder="Giá (VD: 1.000.000 ₫)">
+      <input type="text" id="productStatus" placeholder="Trạng thái (VD: Còn hàng)">
+      <button class="save-btn" onclick="saveProduct()">Lưu</button>
+      <button class="cancel-btn" onclick="closeModal()">Hủy</button>
+    </div>
+  </div>
+
+  <script>
+    let editingCard = null;
+
+    function logout() {
+      window.location.href = "logout.html";
+    }
+
+    function openModal() {
+      document.getElementById("productModal").style.display = "flex";
+      document.getElementById("modalTitle").innerText = "Thêm sản phẩm";
+      editingCard = null;
+      document.getElementById("productName").value = "";
+      document.getElementById("productImage").value = "";
+      document.getElementById("productPrice").value = "";
+      document.getElementById("productStatus").value = "";
+    }
+
+    function closeModal() {
+      document.getElementById("productModal").style.display = "none";
+    }
+
+    function saveProduct() {
+      const name = document.getElementById("productName").value;
+      const img = document.getElementById("productImage").value;
+      const price = document.getElementById("productPrice").value;
+      const status = document.getElementById("productStatus").value;
+
+      if (!name || !price || !status || !img) {
+        alert("Vui lòng nhập đầy đủ thông tin!");
+        return;
+      }
+
+      if (editingCard) {
+        editingCard.querySelector("h3").innerText = name;
+        editingCard.querySelector("img").src = img;
+        editingCard.querySelector(".price").innerText = price;
+        editingCard.querySelector("p:nth-of-type(2)").innerText = "Trạng thái: " + status;
+      } else {
+        const grid = document.getElementById("productGrid");
+        const card = document.createElement("div");
+        card.className = "product-card";
+        card.innerHTML = `
+          <img src="${img}" alt="${name}">
+          <h3>${name}</h3>
+          <p class="price">${price}</p>
+          <p>Trạng thái: ${status}</p>
+          <div class="actions">
+            <button class="edit-btn" onclick="editProduct(this)">Sửa</button>
+            <button class="delete-btn" onclick="deleteProduct(this)">Xóa</button>
+          </div>`;
+        grid.appendChild(card);
+      }
+
+      closeModal();
+    }
+
+    function editProduct(button) {
+      editingCard = button.closest(".product-card");
+      const name = editingCard.querySelector("h3").innerText;
+      const img = editingCard.querySelector("img").src;
+      const price = editingCard.querySelector(".price").innerText;
+      const status = editingCard.querySelector("p:nth-of-type(2)").innerText.replace("Trạng thái: ", "");
+
+      document.getElementById("productModal").style.display = "flex";
+      document.getElementById("modalTitle").innerText = "Sửa sản phẩm";
+      document.getElementById("productName").value = name;
+      document.getElementById("productImage").value = img;
+      document.getElementById("productPrice").value = price;
+      document.getElementById("productStatus").value = status;
+    }
+
+    function deleteProduct(button) {
+      if (confirm("Bạn có chắc muốn xóa sản phẩm này?")) {
+        button.closest(".product-card").remove();
+      }
+    }
+  </script>
+</body>
+</html>
